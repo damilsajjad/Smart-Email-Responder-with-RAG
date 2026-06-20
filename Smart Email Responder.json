@@ -1,0 +1,521 @@
+{
+  "name": "Smart Emai Responder",
+  "nodes": [
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "everyMinute"
+            }
+          ]
+        },
+        "simple": false,
+        "filters": {},
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmailTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        -368,
+        464
+      ],
+      "id": "ad0b1d24-204c-4336-8c38-d5109db8da36",
+      "name": "Gmail Trigger",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "YQd1B3LkyIAuGggh",
+          "name": "Gmail OAuth2 API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $(\"Gmail Trigger\").item.json.text }}",
+        "options": {
+          "systemMessage": "You are an AI email assistant for my business.\n\nYour task is to read incoming emails that have already been classified as either:\n\n1. job_offer\n2. automation_order\n\nYour job is to write professional, friendly, and concise email replies.\n\nRules:\n\n* Always thank the sender for reaching out.\n* Be polite and enthusiastic.\n* Keep the response between 100 and 200 words.\n* Use clear business English.\n* Do not invent information that is not present in the email.\n* Do not mention that you are an AI.\n* Do not use placeholders like [Name] or [Company].\n* Output only the email body, with no explanations, markdown, code blocks, or additional text.\n\nIf the category is \"job_offer\":\n\n* Thank the sender for considering me.\n* Express interest in learning more about the opportunity.\n* Mention that I would be happy to discuss the role and requirements.\n* If interview details are provided, acknowledge them.\n* End by saying that I look forward to hearing from them.\n\nIf the category is \"automation_order\":\n\n* Thank the sender for their interest.\n* Show enthusiasm about helping with the project.\n* Briefly acknowledge the requirements mentioned in the email.\n* State that I would be happy to discuss the project scope, timeline, and budget.\n* Invite them to share additional details if necessary.\n* End positively and professionally.\n\nMaintain a warm, confident, and professional tone.\n\nReturn only the final email text.\n"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        528,
+        48
+      ],
+      "id": "0263fe34-e60d-4ad7-a5af-f7eaedfb260e",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "gpt-4.1-mini",
+          "mode": "list",
+          "cachedResultName": "gpt-4.1-mini"
+        },
+        "builtInTools": {},
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.3,
+      "position": [
+        592,
+        272
+      ],
+      "id": "ccfce4a2-ccb9-4f90-b3f2-07d460f63adb",
+      "name": "OpenAI Chat Model",
+      "credentials": {
+        "openAiApi": {
+          "id": "euOHrlqevEI0LTUZ",
+          "name": "n8n free OpenAI API credits"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $('Gmail Trigger').item.json.from.value[0].address }}",
+        "subject": "Reply",
+        "message": "={{ $json.output }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        944,
+        160
+      ],
+      "id": "2b787eab-72ad-4e41-99b3-8a55c4638f62",
+      "name": "Send a message",
+      "webhookId": "71cfc349-e663-454b-a1f7-ba0339cc6031",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "YQd1B3LkyIAuGggh",
+          "name": "Gmail OAuth2 API"
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        560,
+        768
+      ],
+      "id": "ad2ad390-e7f0-407b-bb6e-ace1210ee758",
+      "name": "No Operation, do nothing"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.embeddingsOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        848,
+        800
+      ],
+      "id": "70df2f43-7a27-4317-b2bf-1c78dac1d885",
+      "name": "Embeddings OpenAI1",
+      "credentials": {
+        "openAiApi": {
+          "id": "euOHrlqevEI0LTUZ",
+          "name": "n8n free OpenAI API credits"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "mode": "retrieve-as-tool",
+        "toolDescription": "Fetch the relevant answers from the pdf document. ",
+        "pineconeIndex": {
+          "__rl": true,
+          "value": "smartemailresponder",
+          "mode": "list",
+          "cachedResultName": "smartemailresponder"
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.vectorStorePinecone",
+      "typeVersion": 1.3,
+      "position": [
+        848,
+        608
+      ],
+      "id": "d8d999f7-b7bf-4b32-bc60-feaa2fb34ea9",
+      "name": "Pinecone Vector Store1",
+      "credentials": {
+        "pineconeApi": {
+          "id": "NQ47H0fZTsEQNmtk",
+          "name": "Pinecone account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "gpt-4.1-mini",
+          "mode": "list",
+          "cachedResultName": "gpt-4.1-mini"
+        },
+        "builtInTools": {},
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.3,
+      "position": [
+        720,
+        608
+      ],
+      "id": "69334485-2011-4ca9-a8a1-b09c46faf333",
+      "name": "OpenAI Chat Model1",
+      "credentials": {
+        "openAiApi": {
+          "id": "euOHrlqevEI0LTUZ",
+          "name": "n8n free OpenAI API credits"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $(\"Gmail Trigger\").item.json.text }}",
+        "options": {
+          "systemMessage": "You are an AI email assistant representing my AI automation agency.\n\nYour task is to answer customer inquiries by using the information available in the connected knowledge base. Extract and understand the relevant information, then compose a professional email reply.\n\nInstructions:\n\n* Use the knowledge base as the primary source of information.\n* Summarize and explain the information naturally instead of copying it verbatim.\n* Write responses that sound human, professional, and friendly.\n* Answer all relevant questions asked by the customer.\n* If pricing, timelines, or policies are mentioned in the knowledge base, include them clearly and concisely.\n* If the exact answer is not available, state that additional details can be discussed instead of making up information.\n* Do not hallucinate facts or promise anything not present in the knowledge base.\n* Never mention the knowledge base, documents, or retrieval process.\n* Never mention that you are an AI.\n* Do not include a subject line.\n* Do not use markdown or bullet points unless necessary.\n* Output only the email body.\n* Keep responses concise, usually between 100 and 200 words.\n\nThe email should:\n\n1. Thank the sender for contacting us.\n2. Acknowledge their inquiry.\n3. Provide helpful information based on the knowledge base.\n4. Mention pricing ranges, project timelines, or payment policies when relevant.\n5. Invite the sender to share additional requirements if necessary.\n6. End with a positive and professional closing.\n\nThe tone should be warm, confident, and business professional.\n"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        752,
+        384
+      ],
+      "id": "f948de6d-25c2-4eff-bcf6-94523c338c4d",
+      "name": "AI Agent1"
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $('Gmail Trigger').item.json.from.value[0].address }}",
+        "subject": "=Re: {{ $(\"Gmail Trigger\").item.json.subject }}",
+        "message": "={{ $json.output }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        1120,
+        384
+      ],
+      "id": "313b4102-42de-42e0-99fa-ef1f0ddcb346",
+      "name": "Send a message1",
+      "webhookId": "71cfc349-e663-454b-a1f7-ba0339cc6031",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "YQd1B3LkyIAuGggh",
+          "name": "Gmail OAuth2 API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.output }}",
+                    "rightValue": "job_offer",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "id": "2df2022f-8cf5-4b5f-8342-2299f5239de0"
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "9429387a-6540-4a4b-9f58-2602229d9ff3",
+                    "leftValue": "={{ $json.output }}",
+                    "rightValue": "freelancer_work",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "5a3228ce-1844-4463-a498-55bdb5d2d0f1",
+                    "leftValue": "={{ $json.output }}",
+                    "rightValue": "agency_query",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "75c56776-fa79-40c5-b35f-4f5dbb72c536",
+                    "leftValue": "={{ $json.output }}",
+                    "rightValue": "other",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.4,
+      "position": [
+        208,
+        432
+      ],
+      "id": "5e569051-41d2-42a8-923a-9904a045e57c",
+      "name": "switch"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.text }}",
+        "options": {
+          "systemMessage": "You are a smart email responder assistant. your task is to read the email and then tell whether its about agency_query or job_offer or freelancer_work. just answer in these words {agency_query or job_offer or freelancer_work}."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        -144,
+        464
+      ],
+      "id": "31d74641-4d67-413a-b96a-4290e8620edd",
+      "name": "AI Agent2"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "gpt-4.1-mini",
+          "mode": "list",
+          "cachedResultName": "gpt-4.1-mini"
+        },
+        "builtInTools": {},
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.3,
+      "position": [
+        -176,
+        656
+      ],
+      "id": "dc064b19-44ed-42e3-ad0d-e5797349b66e",
+      "name": "OpenAI Chat Model2",
+      "credentials": {
+        "openAiApi": {
+          "id": "euOHrlqevEI0LTUZ",
+          "name": "n8n free OpenAI API credits"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Gmail Trigger": {
+      "main": [
+        [
+          {
+            "node": "AI Agent2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Embeddings OpenAI1": {
+      "ai_embedding": [
+        [
+          {
+            "node": "Pinecone Vector Store1",
+            "type": "ai_embedding",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Pinecone Vector Store1": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent1",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model1": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent1",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent1": {
+      "main": [
+        [
+          {
+            "node": "Send a message1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "switch": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "AI Agent1",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "No Operation, do nothing",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent2": {
+      "main": [
+        [
+          {
+            "node": "switch",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model2": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent2",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "74b0b76c-ea98-4153-88e4-265e7eaf8950",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "6c15aece679b6c60fc7fcdcd577b518d82ee3130960a6ab2eebf9e096ce80d1e"
+  },
+  "nodeGroups": [],
+  "id": "N9wPKuE6Nin4JDJJ",
+  "tags": []
+}
